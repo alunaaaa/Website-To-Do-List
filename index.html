@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskMaster - School Task Manager</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    :root {
+      --primary: #6c63ff;
+      --primary-light: #8a84ff;
+      --primary-dark: #5a52d5;
+      --secondary: #ff6584;
+      --accent: #00d4ff;
+      --success: #00e676;
+      --warning: #ff9100;
+      --danger: #ff1744;
+      --light: #f8f9fa;
+      --dark: #2c3e50;
+      --gray: #6c757d;
+      --bg-color: #ffffff;
+      --card-bg: #ffffff;
+      --text-primary: #2c3e50;
+      --text-secondary: #6c757d;
+      --border-color: #e9ecef;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      --shadow-hover: 0 15px 40px rgba(0, 0, 0, 0.12);
+      --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    body {
+      background: var(--bg-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      position: relative;
+    }
+
+    .container {
+      background: var(--card-bg);
+      padding: 40px;
+      border-radius: 25px;
+      box-shadow: var(--shadow);
+      max-width: 550px;
+      width: 100%;
+      animation: fadeInUp 0.8s ease;
+      border: 1px solid var(--border-color);
+      position: relative;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid var(--border-color);
+      position: relative;
+    }
+
+    .app-title {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .app-icon {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.8rem;
+      box-shadow: 0 8px 25px rgba(108, 99, 255, 0.3);
+      animation: iconPulse 2s infinite alternate;
+    }
+
+    @keyframes iconPulse {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 8px 25px rgba(108, 99, 255, 0.3);
+      }
+      100% {
+        transform: scale(1.05);
+        box-shadow: 0 12px 30px rgba(108, 99, 255, 0.4);
+      }
+    }
+
+    h1 {
+      color: var(--text-primary);
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .task-stats {
+      display: flex;
+      gap: 15px;
+    }
+
+    .stat-item {
+      background: var(--light);
+      padding: 12px 20px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+      border: 1px solid var(--border-color);
+    }
+
+    .stat-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .input-section {
+      background: var(--light);
+      padding: 25px;
+      border-radius: 20px;
+      margin-bottom: 25px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border-color);
+      animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--primary);
+      z-index: 2;
+      font-size: 1.2rem;
+    }
+
+    input[type="text"],
+    input[type="date"] {
+      width: 100%;
+      padding: 18px 18px 18px 55px;
+      border: 2px solid var(--border-color);
+      border-radius: 15px;
+      font-size: 1rem;
+      background: white;
+      transition: var(--transition);
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 18px;
+      margin: 20px 0;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border: none;
+      border-radius: 15px;
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 8px 25px rgba(108, 99, 255, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .btn-primary:hover::before {
+      left: 100%;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(108, 99, 255, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    #listTugas {
+      margin-top: 30px;
+      max-height: 450px;
+      overflow-y: auto;
+      padding-right: 10px;
+    }
+
+    #listTugas::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    #listTugas::-webkit-scrollbar-track {
+      background: var(--light);
+      border-radius: 10px;
+    }
+
+    #listTugas::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 10px;
+    }
+
+    .tugas-item {
+      background: white;
+      border-radius: 18px;
+      padding: 25px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      animation: taskAppear 0.5s ease-out;
+      border: 1px solid var(--border-color);
+      position: relative;
+      overflow: hidden;
+    }
+
+    @keyframes taskAppear {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .tugas-item:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .tugas-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 15px;
+    }
+
+    .tugas-judul {
+      font-weight: 700;
+      color: var(--text-primary);
+      font-size: 1.3rem;
+      flex: 1;
+      margin-right: 15px;
+    }
+
+    .tugas-mapel {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 8px 18px;
+      border-radius: 25px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 5px 15px rgba(108, 99, 255, 0.3);
+    }
+
+    .tugas-tanggal {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-secondary);
+      font-size: 1rem;
+      margin-bottom: 20px;
+    }
+
+    .tugas-actions {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .btn-selesai, .btn-hapus {
+      padding: 12px 25px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: none;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-selesai {
+      background: linear-gradient(135deg, var(--success), #00c853);
+      color: white;
+    }
+
+    .btn-selesai:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 230, 118, 0.3);
+    }
+
+    .btn-hapus {
+      background: linear-gradient(135deg, var(--danger), #d50000);
+      color: white;
+    }
+
+    .btn-hapus:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(255, 23, 68, 0.3);
+    }
+
+    .selesai {
+      opacity: 0.7;
+      background: #f8fff8;
+      border-color: rgba(0, 230, 118, 0.3);
+    }
+
+    .selesai .tugas-judul {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .selesai .tugas-mapel {
+      background: linear-gradient(135deg, var(--success), #00c853);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+      animation: bounceIn 1s ease-out;
+    }
+
+    @keyframes bounceIn {
+      0% {
+        transform: scale(0.3);
+        opacity: 0;
+      }
+      50% {
+        transform: scale(1.05);
+      }
+      70% {
+        transform: scale(0.9);
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .empty-state i {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      color: var(--primary);
+      opacity: 0.5;
+    }
+
+    .empty-state p {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .empty-state .subtext {
+      font-size: 1rem;
+      opacity: 0.7;
+    }
+
+    .priority-badge {
+      display: inline-block;
+      padding: 6px 15px;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-left: 10px;
+    }
+
+    .priority-high {
+      background: linear-gradient(135deg, var(--danger), #d50000);
+      color: white;
+      animation: priorityPulse 1s infinite;
+    }
+
+    .priority-medium {
+      background: linear-gradient(135deg, var(--warning), #ff6d00);
+      color: white;
+    }
+
+    .priority-low {
+      background: linear-gradient(135deg, var(--success), #00c853);
+      color: white;
+    }
+
+    @keyframes priorityPulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+    }
+
+    .notification {
+      position: fixed;
+      top: 30px;
+      right: 30px;
+      padding: 20px 30px;
+      border-radius: 15px;
+      color: white;
+      font-weight: 700;
+      box-shadow: var(--shadow-hover);
+      z-index: 1000;
+      transform: translateX(150%);
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    .notification.success {
+      background: linear-gradient(135deg, var(--success), #00c853);
+    }
+
+    .notification.error {
+      background: linear-gradient(135deg, var(--danger), #d50000);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 600px) {
+      .container {
+        padding: 25px;
+      }
+
+      h1 {
+        font-size: 1.8rem;
+      }
+
+      .app-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.5rem;
+      }
+
+      .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+      }
+      
+      .task-stats {
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      .tugas-header {
+        flex-direction: column;
+        gap: 12px;
+      }
+      
+      .tugas-mapel {
+        align-self: flex-start;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .container {
+        padding: 20px;
+      }
+      
+      h1 {
+        font-size: 1.5rem;
+      }
+      
+      .tugas-actions {
+        flex-direction: column;
+      }
+      
+      .input-section {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="app-header">
+      <div class="app-title">
+        <div class="app-icon">
+          <i class="fas fa-tasks"></i>
+        </div>
+        <h1>TaskMaster</h1>
+      </div>
+      <div class="task-stats">
+        <div class="stat-item" id="totalTasks">
+          <i class="fas fa-list"></i>
+          <span>0</span>
+        </div>
+        <div class="stat-item" id="completedTasks">
+          <i class="fas fa-check-circle"></i>
+          <span>0</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="input-section">
+      <div class="input-group">
+        <i class="fas fa-book input-icon"></i>
+        <input type="text" id="mapel" placeholder="Mata pelajaran">
+      </div>
+      
+      <div class="input-group">
+        <i class="fas fa-pencil-alt input-icon"></i>
+        <input type="text" id="judul" placeholder="Judul tugas">
+      </div>
+      
+      <div class="input-group">
+        <i class="fas fa-calendar-alt input-icon"></i>
+        <input type="date" id="tanggal">
+      </div>
+      
+      <button class="btn-primary" onclick="tambahTugas()">
+        <i class="fas fa-plus"></i> Tambah Tugas Baru
+      </button>
+    </div>
+    
+    <div id="listTugas"></div>
+  </div>
+
+  <div class="notification" id="notification">
+    <i class="fas fa-check-circle"></i>
+    <span>Notification</span>
+  </div>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem('schoolTasks')) || [];
+    
+    // Fungsi untuk menampilkan notifikasi
+    function showNotification(message, type) {
+      const notification = document.getElementById('notification');
+      const icon = notification.querySelector('i');
+      
+      notification.innerHTML = '';
+      if (type === 'success') {
+        icon.className = 'fas fa-check-circle';
+      } else {
+        icon.className = 'fas fa-exclamation-triangle';
+      }
+      
+      notification.appendChild(icon);
+      notification.appendChild(document.createTextNode(message));
+      notification.className = `notification ${type} show`;
+      
+      setTimeout(() => {
+        notification.classList.remove('show');
+      }, 3000);
+    }
+    
+    // Fungsi untuk memperbarui statistik
+    function updateStats() {
+      const totalTasks = tasks.length;
+      const completedTasks = tasks.filter(task => task.completed).length;
+      
+      document.getElementById('totalTasks').innerHTML = `<i class="fas fa-list"></i><span>${totalTasks}</span>`;
+      document.getElementById('completedTasks').innerHTML = `<i class="fas fa-check-circle"></i><span>${completedTasks}</span>`;
+    }
+    
+    // Fungsi untuk menentukan prioritas berdasarkan tanggal
+    function getPriority(date) {
+      const today = new Date();
+      const taskDate = new Date(date);
+      const diffTime = taskDate.getTime() - today.getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      if (diffDays <= 1) return "high";
+      if (diffDays <= 3) return "medium";
+      return "low";
+    }
+    
+    // Fungsi untuk mendapatkan kelas prioritas
+    function getPriorityClass(priority) {
+      switch(priority) {
+        case "high": return "priority-high";
+        case "medium": return "priority-medium";
+        case "low": return "priority-low";
+        default: return "priority-low";
+      }
+    }
+    
+    // Fungsi untuk mendapatkan label prioritas
+    function getPriorityLabel(priority) {
+      switch(priority) {
+        case "high": return "Penting!";
+        case "medium": return "Sedang";
+        case "low": return "Biasa";
+        default: return "Biasa";
+      }
+    }
+    
+    // Fungsi untuk menampilkan tugas
+    function renderTasks() {
+      const listTugas = document.getElementById('listTugas');
+      
+      if (tasks.length === 0) {
+        listTugas.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-clipboard-list"></i>
+            <p>Belum Ada Tugas</p>
+            <p class="subtext">Tambahkan tugas pertama Anda!</p>
+          </div>
+        `;
+        updateStats();
+        return;
+      }
+      
+      // Urutkan tugas: yang belum selesai dulu, kemudian berdasarkan prioritas
+      const sortedTasks = [...tasks].sort((a, b) => {
+        if (a.completed !== b.completed) {
+          return a.completed ? 1 : -1;
+        }
+        
+        const priorityOrder = { high: 1, medium: 2, low: 3 };
+        return priorityOrder[getPriority(a.date)] - priorityOrder[getPriority(b.date)];
+      });
+      
+      listTugas.innerHTML = '';
+      
+      sortedTasks.forEach((task, index) => {
+        const originalIndex = tasks.findIndex(t => 
+          t.subject === task.subject && 
+          t.title === task.title && 
+          t.date === task.date
+        );
+        
+        const taskElement = document.createElement('div');
+        taskElement.className = `tugas-item ${task.completed ? 'selesai' : ''}`;
+        
+        const formattedDate = new Date(task.date).toLocaleDateString('id-ID', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+        
+        const priority = getPriority(task.date);
+        const priorityClass = getPriorityClass(priority);
+        const priorityLabel = getPriorityLabel(priority);
+        
+        taskElement.innerHTML = `
+          <div class="tugas-header">
+            <div class="tugas-judul">${task.title}</div>
+            <div class="tugas-mapel">${task.subject}</div>
+          </div>
+          <div class="tugas-tanggal">
+            <i class="far fa-calendar"></i>
+            <span>${formattedDate}</span>
+            <span class="priority-badge ${priorityClass}">${priorityLabel}</span>
+          </div>
+          <div class="tugas-actions">
+            <button class="btn-selesai" onclick="toggleSelesai(${originalIndex})">
+              <i class="fas fa-${task.completed ? 'undo' : 'check'}"></i>
+              ${task.completed ? 'Batal' : 'Selesai'}
+            </button>
+            <button class="btn-hapus" onclick="hapusTugas(${originalIndex})">
+              <i class="fas fa-trash"></i>
+              Hapus
+            </button>
+          </div>
+        `;
+        
+        listTugas.appendChild(taskElement);
+      });
+      
+      updateStats();
+    }
+    
+    // Fungsi untuk menambah tugas
+    function tambahTugas() {
+      const mapel = document.getElementById('mapel').value.trim();
+      const judul = document.getElementById('judul').value.trim();
+      const tanggal = document.getElementById('tanggal').value;
+      
+      if (!mapel || !judul || !tanggal) {
+        showNotification('Harap isi semua field!', 'error');
+        return;
+      }
+      
+      const newTask = {
+        subject: mapel,
+        title: judul,
+        date: tanggal,
+        completed: false
+      };
+      
+      tasks.push(newTask);
+      localStorage.setItem('schoolTasks', JSON.stringify(tasks));
+      
+      // Reset form
+      document.getElementById('mapel').value = '';
+      document.getElementById('judul').value = '';
+      document.getElementById('tanggal').value = '';
+      
+      showNotification('Tugas berhasil ditambahkan!', 'success');
+      renderTasks();
+    }
+    
+    // Fungsi untuk menandai tugas selesai/belum selesai
+    function toggleSelesai(index) {
+      tasks[index].completed = !tasks[index].completed;
+      localStorage.setItem('schoolTasks', JSON.stringify(tasks));
+      
+      const action = tasks[index].completed ? 'diselesaikan' : 'dibatalkan';
+      showNotification(`Tugas ${action}!`, 'success');
+      renderTasks();
+    }
+    
+    // Fungsi untuk menghapus tugas
+    function hapusTugas(index) {
+      if (confirm('Apakah Anda yakin ingin menghapus tugas ini?')) {
+        tasks.splice(index, 1);
+        localStorage.setItem('schoolTasks', JSON.stringify(tasks));
+        showNotification('Tugas berhasil dihapus!', 'success');
+        renderTasks();
+      }
+    }
+    
+    // Set tanggal minimal ke hari ini
+    document.getElementById('tanggal').min = new Date().toISOString().split('T')[0];
+    
+    // Tampilkan tugas saat pertama kali load
+    renderTasks();
+  </script>
+</body>
+</html>
